@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="20dp"
+    android:gravity="center">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/app_name"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="30dp" />
+
+    <Button
+        android:id="@+id/btn_start"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="启动悬浮窗"
+        android:textSize="18sp"
+        android:layout_marginBottom="15dp"
+        android:backgroundTint="#4CAF50" />
+
+    <Button
+        android:id="@+id/btn_stop"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="关闭悬浮窗"
+        android:textSize="18sp"
+        android:backgroundTint="#F44336" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="使用说明：\n1. 点击启动悬浮窗\n2. 授予悬浮窗权限\n3. 悬浮窗会出现在屏幕上方\n4. 打开皇室战争游戏即可使用"
+        android:layout_marginTop="30dp"
+        android:textSize="14sp"
+        android:lineSpacingExtra="5dp" />
+
+</LinearLayout>

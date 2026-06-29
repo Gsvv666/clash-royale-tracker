@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>圣水追踪器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: rgba(10, 10, 30, 0.9);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            width: 300px;
+            min-height: 400px;
+            overflow: hidden;
+            border-radius: 15px;
+        }
+
+        .container {
+            padding: 10px;
+        }
+
+        /* 标题 */
+        .header {
+            text-align: center;
+            color: #fff;
+            font-size: 14px;
+            font-weight: bold;
+            padding: 8px;
+            background: rgba(50, 80, 180, 0.6);
+            border-radius: 10px 10px 0 0;
+            margin: -10px -10px 10px -10px;
+            text-shadow: 0 0 10px rgba(100, 150, 255, 0.8);
+        }
+
+        /* 圣水显示 */
+        .elixir-display {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .elixir-label {
+            color: rgba(200, 220, 255, 0.8);
+            font-size: 11px;
+            margin-bottom: 5px;
+        }
+
+        .elixir-value {
+            color: #3399ff;
+            font-size: 48px;
+            font-weight: bold;
+            text-shadow: 0 0 20px rgba(50, 150, 255, 0.8);
+            margin: 10px 0;
+        }
+
+        /* 圣水条 */
+        .elixir-bar {
+            width: 100%;
+            height: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid rgba(100, 150, 255, 0.4);
+        }
+
+        .elixir-fill {
+            height: 100%;
+            background: linear-gradient(180deg, #66ccff 0%, #3399ff 100%);
+            border-radius: 10px;
+            transition: width 0.3s ease;
+            box-shadow: 0 0 10px rgba(50, 150, 255, 0.5);
+        }
+
+        /* 圣水图标 */
+        .elixir-icons {
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+            margin: 10px 0;
+        }
+
+        .elixir-icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #3399ff, #0066cc);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .elixir-icon.empty {
+            background: rgba(30, 30, 60, 0.5);
+            border-color: rgba(100, 100, 150, 0.3);
+        }
+
+        /* 按钮区域 */
+        .controls {
+            margin-top: 10px;
+        }
+
+        .section-title {
+            color: rgba(200, 220, 255, 0.7);
+            font-size: 10px;
+            margin-bottom: 5px;
+            text-align: center;
+        }
+
+        /* 出牌按钮 */
+        .cost-buttons {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 5px;
+            margin-bottom: 10px;
+        }
+
+        .cost-btn {
+            background: linear-gradient(135deg, rgba(50, 80, 180, 0.8), rgba(30, 50, 120, 0.9));
+            border: 1px solid rgba(100, 150, 255, 0.4);
+            color: #fff;
+            padding: 12px 0;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            touch-action: manipulation;
+        }
+
+        .cost-btn:active {
+            background: linear-gradient(135deg, rgba(70, 100, 200, 1), rgba(50, 70, 150, 1));
+            transform: scale(0.95);
+        }
+
+        /* 功能按钮 */
+        .action-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 5px;
+            margin-bottom: 10px;
+        }
+
+        .action-btn {
+            background: linear-gradient(135deg, rgba(50, 120, 80, 0.8), rgba(30, 80, 50, 0.9));
+            border: 1px solid rgba(100, 200, 150, 0.4);
+            color: #fff;
+            padding: 10px 0;
+            border-radius: 8px;
+            font-size: 12px;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .action-btn:active {
+            transform: scale(0.95);
+        }
+
+        .action-btn.reset {
+            background: linear-gradient(135deg, rgba(150, 100, 50, 0.8), rgba(100, 70, 30, 0.9));
+        }
+
+        .action-btn.double {
+            background: linear-gradient(135deg, rgba(150, 100, 50, 0.8), rgba(100, 70, 30, 0.9));
+        }
+
+        /* 双倍模式指示器 */
+        .double-indicator {
+            display: none;
+            background: rgba(255, 150, 50, 0.3);
+            border: 1px solid rgba(255, 150, 50, 0.5);
+            color: #ffaa44;
+            text-align: center;
+            padding: 5px;
+            margin: 5px 0;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .double-indicator.active {
+            display: block;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        /* 历史记录 */
+        .history {
+            max-height: 80px;
+            overflow-y: auto;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 5px;
+            padding: 5px;
+            margin-top: 5px;
+        }
+
+        .history-item {
+            color: rgba(200, 220, 255, 0.7);
+            font-size: 10px;
+            padding: 2px 0;
+            border-bottom: 1px solid rgba(100, 150, 255, 0.1);
+        }
+
+        /* 关闭按钮 */
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255, 50, 50, 0.8);
+            border: none;
+            color: #fff;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            font-size: 16px;
+            cursor: pointer;
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">⚔️ 对手圣水追踪</div>
+        
+        <div class="elixir-display">
+            <div class="elixir-label">对 手 圣 水</div>
+            <div class="elixir-value" id="elixirValue">10.0</div>
+            <div class="elixir-bar">
+                <div class="elixir-fill" id="elixirFill"></div>
+            </div>
+            <div class="elixir-icons" id="elixirIcons"></div>
+        </div>
+
+        <div class="double-indicator" id="doubleIndicator">
+            ⚡ 双倍圣水模式 ⚡
+        </div>
+
+        <div class="controls">
+            <div class="section-title">对手出牌</div>
+            <div class="cost-buttons">
+                <button class="cost-btn" onclick="useElixir(1)">1</button>
+                <button class="cost-btn" onclick="useElixir(2)">2</button>
+                <button class="cost-btn" onclick="useElixir(3)">3</button>
+                <button class="cost-btn" onclick="useElixir(4)">4</button>
+                <button class="cost-btn" onclick="useElixir(5)">5</button>
+                <button class="cost-btn" onclick="useElixir(6)">6</button>
+                <button class="cost-btn" onclick="useElixir(7)">7</button>
+                <button class="cost-btn" onclick="useElixir(8)">8</button>
+                <button class="cost-btn" onclick="useElixir(9)">9</button>
+                <button class="cost-btn" onclick="useElixir(10)">10</button>
+            </div>
+
+            <div class="action-buttons">
+                <button class="action-btn" onclick="addElixir(1)">+1</button>
+                <button class="action-btn" onclick="addElixir(5)">+5</button>
+                <button class="action-btn reset" onclick="resetElixir()">重置</button>
+                <button class="action-btn double" onclick="toggleDouble()">双倍</button>
+            </div>
+
+            <div class="section-title">记录</div>
+            <div class="history" id="history"></div>
+        </div>
+    </div>
+
+    <script>
+        let opponentElixir = 10;
+        let maxElixir = 10;
+        let isDoubleElixir = false;
+        let elixirRate = 1.0 / 1.4;
+        let lastUpdateTime = Date.now();
+        let history = [];
+
+        function init() {
+            updateDisplay();
+            startTimer();
+            initIcons();
+        }
+
+        function startTimer() {
+            setInterval(() => {
+                const now = Date.now();
+                const delta = (now - lastUpdateTime) / 1000;
+                lastUpdateTime = now;
+
+                if (opponentElixir < maxElixir) {
+                    const rate = isDoubleElixir ? elixirRate * 2 : elixirRate;
+                    opponentElixir = Math.min(maxElixir, opponentElixir + delta * rate);
+                    updateDisplay();
+                }
+            }, 100);
+        }
+
+        function updateDisplay() {
+            const value = Math.floor(opponentElixir * 10) / 10;
+            document.getElementById('elixirValue').textContent = value.toFixed(1);
+            
+            const percentage = (opponentElixir / maxElixir) * 100;
+            document.getElementById('elixirFill').style.width = percentage + '%';
+            
+            updateIcons();
+        }
+
+        function initIcons() {
+            const container = document.getElementById('elixirIcons');
+            for (let i = 0; i < maxElixir; i++) {
+                const icon = document.createElement('div');
+                icon.className = 'elixir-icon';
+                container.appendChild(icon);
+            }
+            updateIcons();
+        }
+
+        function updateIcons() {
+            const icons = document.querySelectorAll('.elixir-icon');
+            icons.forEach((icon, i) => {
+                icon.className = 'elixir-icon' + (i >= opponentElixir ? ' empty' : '');
+            });
+        }
+
+        function useElixir(cost) {
+            if (cost >= 99) {
+                opponentElixir = 0;
+            } else if (opponentElixir >= cost) {
+                opponentElixir -= cost;
+                lastUpdateTime = Date.now();
+            } else {
+                opponentElixir = 0;
+            }
+            addHistory('出牌 -' + cost);
+            updateDisplay();
+            vibrate();
+        }
+
+        function addElixir(amount) {
+            opponentElixir = Math.min(maxElixir, opponentElixir + amount);
+            updateDisplay();
+        }
+
+        function resetElixir() {
+            opponentElixir = maxElixir;
+            lastUpdateTime = Date.now();
+            history = [];
+            document.getElementById('history').innerHTML = '';
+            updateDisplay();
+        }
+
+        function toggleDouble() {
+            isDoubleElixir = !isDoubleElixir;
+            document.getElementById('doubleIndicator').classList.toggle('active', isDoubleElixir);
+        }
+
+        function addHistory(action) {
+            const time = new Date().toLocaleTimeString('zh-CN', { minute: '2-digit', second: '2-digit' });
+            history.unshift({ action, time });
+            if (history.length > 10) history.pop();
+
+            const html = history.map(h => 
+                `<div class="history-item">[${h.time}] ${h.action}</div>`
+            ).join('');
+            document.getElementById('history').innerHTML = html;
+        }
+
+        function vibrate() {
+            if (navigator.vibrate) {
+                navigator.vibrate(50);
+            }
+        }
+
+        // 初始化
+        init();
+    </script>
+</body>
+</html>
